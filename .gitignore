@@ -1,0 +1,22 @@
+# log files
+*.log
+
+# môi trường
+.env
+
+# node
+node_modules/
+
+# IDE
+.idea/
+.vscode/
+
+# build
+dist/
+build/
+target/
+
+# brain
+.brain/
+
+CHANGELOG.md
