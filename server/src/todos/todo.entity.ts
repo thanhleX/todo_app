@@ -1,4 +1,5 @@
-import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import { Entity, Column, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn, ManyToOne } from 'typeorm';
+import { User } from '../users/user.entity';
 
 @Entity('todos')
 export class Todo {
@@ -10,6 +11,9 @@ export class Todo {
 
     @Column({ default: false, name: 'is_completed' })
     isCompleted: boolean;
+
+    @ManyToOne(() => User, (user) => user.todos)
+    user: User;
 
     @CreateDateColumn({ name: 'created_at' })
     createdAt: Date;

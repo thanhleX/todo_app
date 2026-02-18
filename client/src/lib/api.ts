@@ -9,6 +9,14 @@ export const api = axios.create({
     },
 });
 
+api.interceptors.request.use((config) => {
+    const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
+    if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+    }
+    return config;
+});
+
 export const getTodos = async () => {
     const response = await api.get('/todos');
     return response.data;
