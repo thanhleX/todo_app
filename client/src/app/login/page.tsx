@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { isAxiosError } from 'axios';
 import { useAuth } from '../../context/AuthContext';
 import { api } from '../../lib/api';
 import Link from 'next/link';
@@ -9,20 +10,31 @@ export default function LoginPage() {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const { login } = useAuth();
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();
         setError('');
+        setIsSubmitting(true);
         try {
-            const { data } = await api.post('/auth/login', { email, password });
-            login(data.access_token);
-        } catch (err: any) {
-            if (err.response && err.response.status === 401) {
+            const { data } = await api.post<{
+                access_token: string;
+                refresh_token?: string;
+            }>('/auth/login', { email, password });
+            await login(data.access_token, data.refresh_token);
+        } catch (err: unknown) {
+            if (isAxiosError(err) && err.response?.status === 401) {
                 setError('Invalid email or password');
+            } else if (isAxiosError(err) && err.response?.status === 403) {
+                setError('Your account has been disabled');
+            } else if (isAxiosError(err) && err.response?.status === 429) {
+                setError('Too many login attempts. Please wait a minute.');
             } else {
                 setError('Something went wrong. Please try again.');
             }
+        } finally {
+            setIsSubmitting(false);
         }
     };
 
@@ -54,13 +66,14 @@ export default function LoginPage() {
                     </div>
                     <button
                         type="submit"
-                        className="w-full rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                        disabled={isSubmitting}
+                        className="w-full rounded-md bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:opacity-50"
                     >
-                        Sign In
+                        {isSubmitting ? 'Signing In...' : 'Sign In'}
                     </button>
                 </form>
                 <p className="mt-4 text-center text-sm text-gray-600">
-                    Don't have an account?{' '}
+                    Don&apos;t have an account?{' '}
                     <Link href="/register" className="font-medium text-indigo-600 hover:text-indigo-500">
                         Register
                     </Link>

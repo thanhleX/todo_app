@@ -1,7 +1,14 @@
-import { Entity, Column, PrimaryGeneratedColumn, OneToMany, CreateDateColumn, UpdateDateColumn } from 'typeorm';
+import {
+  Entity,
+  Column,
+  PrimaryGeneratedColumn,
+  OneToMany,
+  CreateDateColumn,
+  UpdateDateColumn,
+} from 'typeorm';
+import { Exclude } from 'class-transformer';
 import { Todo } from '../todos/todo.entity';
 import { Role } from './role.enum';
-
 
 @Entity('users')
 export class User {
@@ -11,7 +18,8 @@ export class User {
   @Column({ unique: true })
   email: string;
 
-  @Column()
+  @Exclude()
+  @Column({ select: false })
   password: string;
 
   @Column({
@@ -20,6 +28,19 @@ export class User {
     default: Role.User,
   })
   role: Role;
+
+  @Column({ default: true, name: 'is_active' })
+  isActive: boolean;
+
+  @Exclude()
+  @Column({
+    type: 'varchar',
+    length: 255,
+    nullable: true,
+    select: false,
+    name: 'refresh_token_hash',
+  })
+  refreshTokenHash: string | null;
 
   @OneToMany(() => Todo, (todo) => todo.user)
   todos: Todo[];

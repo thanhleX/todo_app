@@ -26,7 +26,7 @@ export default function Navbar() {
                             <div className="flex items-center space-x-4">
                                 <span className="text-sm text-gray-700">Welcome, {user.email}</span>
                                 <button
-                                    onClick={logout}
+                                    onClick={() => void logout()}
                                     className="rounded-md bg-gray-100 px-3 py-2 text-sm font-medium text-gray-700 hover:bg-gray-200"
                                 >
                                     Logout
